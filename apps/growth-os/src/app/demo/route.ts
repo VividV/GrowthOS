@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getServerClient } from "@platform/database/server";
 import { WORKSPACE_COOKIE } from "@platform/auth";
 import { clientIp, rateLimit } from "@/server/rate-limit";
+import { isPrefetch } from "@/lib/prefetch";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,10 @@ export const dynamic = "force-dynamic";
  * account later from Settings → Account.
  */
 export async function GET(request: NextRequest) {
+  // Only a real visit may create a demo account. Prefetches (Next.js links, browser speculation,
+  // link-preview and screenshot bots that load pages) must never do so.
+  if (isPrefetch(request.headers)) return new NextResponse(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+
   const supabase = await getServerClient();
   let { data: { user } } = await supabase.auth.getUser();
 
@@ -35,3 +40,4 @@ export async function GET(request: NextRequest) {
   res.cookies.set(WORKSPACE_COOKIE, orgId as string, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/" });
   return res;
 }
+

@@ -21,14 +21,20 @@ function authorised(req: NextRequest): boolean {
  * Daily maintenance (Vercel Cron, see vercel.json):
  *  - sync stored subscription status with the computed state (access is always computed live anyway)
  *  - trial reminders at 2 days left and on expiry — never an automatic charge
+ *  - delete anonymous demo visitors older than 7 days who never created an account
  */
 export async function GET(request: NextRequest) {
   if (!authorised(request)) return NextResponse.json({ error: "unauthorised" }, { status: 401 });
   const service = getServiceClient();
-  const out = { expired: 0, reminders: 0 };
+  const out = { expired: 0, reminders: 0, demo_cleanup: null as unknown };
   try {
     const { data: n } = await service.rpc("billing_sweep_expired");
     out.expired = Number(n ?? 0);
+
+    // Remove anonymous demo visitors (and their sample businesses) who never signed up, after 7 days.
+    const { data: cleaned, error: cleanErr } = await service.rpc("cleanup_demo_workspaces", { p_older_than: "7 days" });
+    if (cleanErr) await reportError(cleanErr, { where: "cron-demo-cleanup" });
+    out.demo_cleanup = cleaned;
 
     const now = Date.now();
     const { data: trials } = await service.from("subscriptions")

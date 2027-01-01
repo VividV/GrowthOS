@@ -11,6 +11,7 @@ All schema changes are migrations in `supabase/migrations` (applied in filename 
 | `…0005_billing` | plan catalogue seed, `workspace_context`, `workspace_usage`, `ai_quota`, service-only billing functions |
 | `…0006_demo` | demo data generator, `create_demo_workspace`, `reset_demo_workspace` |
 | `…0007_admin_storage_hardening` | admin aggregates, storage bucket + policies, final privilege lockdown |
+| `20270101…0008_demo_cleanup` | `cleanup_demo_workspaces` (service-only): removes anonymous demo visitors older than a retention period and purges orphaned demo workspaces |
 
 ## Rules
 

@@ -17,7 +17,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <LoginForm next={sp.next} />
       <div className="space-y-2 text-center text-sm text-muted-foreground">
         <p>New to Growth OS? <Link href="/register" className="font-medium text-primary">Start your free trial</Link></p>
-        <p><Link href="/demo" className="font-medium text-foreground underline-offset-4 hover:underline">Explore the demo</Link> without signing up</p>
+        <p>{/* Plain <a>, not <Link>: Link prefetches, and visiting /demo creates a demo account. */}
+          <a href="/demo" className="font-medium text-foreground underline-offset-4 hover:underline">Explore the demo</a> without signing up</p>
       </div>
     </div>
   );
