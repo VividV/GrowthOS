@@ -1,0 +1,3 @@
+# The app is private; only the marketing site should be indexed.
+User-agent: *
+Disallow: /

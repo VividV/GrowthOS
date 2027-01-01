@@ -22,6 +22,8 @@ Production topology: **one Supabase project** shared by all apps, and **one Verc
    emails come from your domain.
 6. **Authentication → Providers**: enable *Anonymous sign-ins* if you want visitors to try the demo without registering
    (the app rate-limits demo creation per IP; consider enabling CAPTCHA). If disabled, "Explore the demo" asks visitors to register first.
+   Anonymous visitors who don't create an account within 7 days are deleted, with their sample business, by the daily cron
+   (`cleanup_demo_workspaces`, migration 0008). Run `select public.cleanup_demo_workspaces('0 days');` in the SQL editor to clear them immediately.
 7. **Storage**: the `business-assets` bucket and its RLS policies are created by migration `…0007` (private bucket, 5 MB, PNG/JPEG/WebP).
 8. Make yourself a platform admin: run `supabase/seed/make-platform-admin.sql` (edit the email) in the SQL editor after registering.
 
